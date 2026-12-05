@@ -1,0 +1,14 @@
+# dsh-rescue-sentinel：模型不可用时的救援哨兵
+# 读 /sdcard/Download/dsh-rescue-*.json 指令执行禁用/恢复/快照，
+# 自检工具 schema，记录请求错误，并把私有目录镜像到 /sdcard 供外部工具编辑。
+# 卸载：删掉 profile patch 里 id: rescue-sentinel 的那一项，重启。
+- insert:
+    - id: rescue-sentinel
+      name: 'file:///data/user/0/io.github.jackwener.dsh/files/home/dsh-rescue/index.js'
+      config:
+        enabled: true
+        watchDirectory: /sdcard/Download
+        rescueDirectory: /sdcard/Download/工作台/dsh救援
+        mirrorDirectory: /sdcard/Download/工作台/dsh私有
+        autoDisableUnsafeTools: false
+        remindOnErrors: true

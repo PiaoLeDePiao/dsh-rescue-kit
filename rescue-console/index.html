@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16181c">
+<title>DSH 救援台</title>
+<style>
+:root{--bg:#16181c;--card:#20242b;--card2:#272c34;--line:#333a44;--fg:#e6e9ee;--dim:#9aa4b2;--accent:#6aa6ff;--ok:#4fb286;--warn:#e0a53b;--bad:#e5646a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif}
+body{padding:0 0 88px;max-width:820px;margin:0 auto}
+header{position:sticky;top:0;z-index:10;background:rgba(22,24,28,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px 0}
+h1{margin:0;font-size:17px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(79,178,134,.15)}
+h1 small{font-weight:400;color:var(--dim);font-size:12px}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:0;color:var(--dim);font:inherit;font-size:14px;padding:9px 12px;border-radius:9px 9px 0 0;cursor:pointer}
+nav button[aria-selected=true]{color:var(--fg);background:var(--card);box-shadow:inset 0 -2px 0 var(--accent)}
+main{padding:14px 14px 0}
+section{display:none}.show{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:11px}
+.card h2{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h2 .badge{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--dim)}
+.badge.ok{background:rgba(79,178,134,.16);color:var(--ok)}
+.badge.warn{background:rgba(224,165,59,.16);color:var(--warn)}
+.badge.bad{background:rgba(229,100,106,.16);color:var(--bad)}
+p{margin:7px 0;color:var(--dim)}
+ul,ol{margin:7px 0;padding-left:20px;color:var(--dim)}
+li{margin:5px 0}
+li b,li strong{color:var(--fg);font-weight:600}
+code{font-family:var(--mono);font-size:12.5px;background:#12151a;border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:#cbd3de;word-break:break-all}
+pre{font-family:var(--mono);font-size:12px;background:#12151a;border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;color:#cbd3de;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button.btn{flex:1 1 auto;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:14px;font-weight:600;padding:0 14px;cursor:pointer;transition:.15s}
+button.btn:active{transform:scale(.985)}
+button.btn.primary{background:linear-gradient(180deg,#3f7fd6,#3566b8);border-color:#4b86d8;color:#fff}
+button.btn.danger{background:rgba(229,100,106,.14);border-color:rgba(229,100,106,.45);color:#ff9ca1}
+button.btn.ghost{background:transparent}
+input,select,textarea{width:100%;background:#12151a;border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;font-size:14px;padding:11px 12px;margin-top:8px}
+textarea{min-height:70px;font-family:var(--mono);font-size:12.5px;resize:vertical}
+label.field{display:block;margin-top:10px;font-size:12.5px;color:var(--dim);font-weight:600;letter-spacing:.2px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px}
+td code{font-size:11.5px}
+.note{border-left:3px solid var(--accent);background:rgba(106,166,255,.07);padding:9px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px;color:#c3cdda}
+.note.bad{border-color:var(--bad);background:rgba(229,100,106,.07)}
+.note.ok{border-color:var(--ok);background:rgba(79,178,134,.07)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#2b323c;border:1px solid var(--line);color:var(--fg);padding:11px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:.22s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(22,24,28,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:820px;margin:0 auto}
+footer button{flex:1}
+details{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}
+summary{cursor:pointer;color:var(--fg);font-weight:600;font-size:14px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--dim)}
+details[open] summary::before{content:"▾ "}
+kbd{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:#12151a}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot"></span>DSH 救援台 <small>离线 · 不依赖本应用</small></h1>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="triage">诊断</button>
+    <button role="tab" aria-selected="false" data-tab="act">处置</button>
+    <button role="tab" aria-selected="false" data-tab="manual">手册</button>
+    <button role="tab" aria-selected="false" data-tab="paths">路径</button>
+    <button role="tab" aria-selected="false" data-tab="log">事故簿</button>
+    <button role="tab" aria-selected="false" data-tab="plugins">插件</button>
+  </nav>
+</header>
+
+<main>
+<section id="triage" class="show">
+  <div class="card">
+    <h2>先判断坏在哪一层 <span class="badge">30 秒</span></h2>
+    <p>DSH-Android 的故障分两类，处置方式完全不同，别搞反：</p>
+    <table>
+      <tr><th>症状</th><th>层级</th><th>你能做什么</th></tr>
+      <tr><td>app 打得开，一问就报错；换对话、换模型都不行</td><td><b>请求期</b><br><span style="color:var(--dim)">引擎活着，某个工具定义或提示词非法，API 每次都 400</span></td><td>用本页生成指令禁用可疑插件，重启</td></tr>
+      <tr><td>app 一闪退 / 卡在启动画面 / 进不去</td><td><b>加载期</b><br><span style="color:var(--dim)">某个插件在 import 或 apply 阶段抛错</span></td><td>开安全模式（连续 2 次失败会自动开）</td></tr>
+    </table>
+    <div class="note bad"><b>最容易误判的一种：</b>“模型挂了”其实是插件注册了一个<b>非法工具 schema</b>。工具定义随每个请求发送，一旦非法，<b>所有对话、所有模型全部 400</b>，看起来像断网或封号。</div>
+  </div>
+
+  <div class="card">
+    <h2>分步自查</h2>
+    <details open><summary>1. 是网络/账号问题吗</summary>
+      <ul>
+        <li>设置里换回官方 DeepSeek 路由试一句“你好”</li>
+        <li>还报错，且错误里出现 <code>Invalid schema for function</code> / <code>400</code> → <b>是插件问题</b>，直接看第 3 步</li>
+        <li>出现 <code>CONTEXT_WINDOW_EXCEEDED</code> / <code>16000 characters max</code> → 是免费路由的窗口太小，不是插件</li>
+      </ul>
+    </details>
+    <details><summary>2. 最近装过什么</summary>
+      <ul>
+        <li>打开 DSH 的插件列表，看最近安装/启用的项</li>
+        <li>尤其是<b>自己写的 file:// 插件</b>——它们没有包管理把关</li>
+        <li>只装了 npm 官方源的插件也报错？那更可能是上下文太长或账号问题</li>
+      </ul>
+    </details>
+    <details><summary>3. 立刻恢复可用</summary>
+      <ol>
+        <li>进 app 的<b>安全模式</b>（跳过所有第三方插件）</li>
+        <li>在安全模式里删掉/禁用可疑插件</li>
+        <li>退出安全模式，重启</li>
+      </ol>
+      <p>安全模式也进不去？去“处置”页生成一条 <code>safe-mode</code> 指令，丢进 Download 目录后重启。</p>
+    </details>
+    <details><summary>4. 想知道到底哪个插件干的</summary>
+      <p>让 DSH 查 <code>engine.log</code> 与 <code>boot-journal.json</code>；模型不可用时，本页“处置”页的“导出日志快照”指令会请救援哨兵把日志复制到 <code>/sdcard/Download/工作台/dsh救援/logs/</code>，你用任何文本工具都能看。</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>2026-12-06 那次事故的教训</h2>
+    <p>装了一个自己写的表格插件，<code>table_html</code> 工具的参数少写了一层 <code>{type:'object',properties:{}}</code> 外壳。结果：</p>
+    <pre>Invalid schema for function 'table_html': at '/title':
+{"type":"string","description":"表格标题..."}</pre>
+    <p>这条错误让 <b>每一个</b> 请求都被 API 拒绝，任何对话都用不了 DeepSeek。删掉 patch 才恢复。</p>
+    <div class="note ok"><b>现在的规矩：</b>任何插件装上引擎前，先跑
+      <pre>node ~/dsh-home/skills/dsh-plugin-safety/scripts/check-plugin.mjs &lt;插件目录&gt;</pre>
+      它会真的执行 <code>apply</code>、把工具 schema 转成 API 格式校验，能抓住这种错。
+    </div>
+  </div>
+</section>
+<section id="act">
+  <div class="card">
+    <h2>生成救援指令 <span class="badge">下载即生效于下次启动</span></h2>
+    <p>本页改不了 app 私有目录（无 root、非 debuggable，Shizuku 也进不去）。所以：<b>在这里生成一个指令文件，保存到 Download，重启 DSH 时由救援哨兵插件执行</b>。</p>
+    <label class="field">要做什么</label>
+    <select id="action">
+      <option value="disable-plugin">禁用某个插件（按 id，写进 profile patch）</option>
+      <option value="enable-plugin">重新启用某个插件</option>
+      <option value="suspend-bundle">暂停某个插件包（bundle 级，写 extensions-state）</option>
+      <option value="safe-mode">强制下次启动进安全模式（跳过所有第三方插件）</option>
+      <option value="unsafe-mode">关闭安全模式</option>
+      <option value="restore-patch">从最近的备份恢复 cordis.patch.yml</option>
+      <option value="snapshot-logs">导出日志与启动记录到救援目录</option>
+      <option value="self-check">让哨兵自检：扫描所有工具 schema 是否合法</option>
+    </select>
+    <label class="field">目标 id（disable / enable 时填，例如 mobile-tables）</label>
+    <input id="target" placeholder="mobile-tables" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label class="field">备注（可选，会写进执行记录）</label>
+    <textarea id="reason" placeholder="模型一问就报 400，怀疑是这个插件的工具 schema"></textarea>
+    <div class="row">
+      <button class="btn primary" id="gen">生成并下载指令</button>
+      <button class="btn ghost" id="copyJson">复制 JSON</button>
+    </div>
+    <div class="note">下载后文件在 <code>/sdcard/Download/</code>，文件名类似 <code>dsh-rescue-disable-plugin-1796493.json</code>。重启 DSH 即可执行，执行记录写到 <code>/sdcard/Download/工作台/dsh救援/logs/</code>。</div>
+  </div>
+
+  <div class="card">
+    <h2>最后手段：直接改 patch</h2>
+    <p>如果救援哨兵本身也不工作，在 app 安全模式里手工改：</p>
+    <ol>
+      <li>打开 <code>profiles/android/cordis.patch.yml</code></li>
+      <li>把可疑的 <code>- insert:</code> 整块删掉，或给该项加一行 <code>disabled: true</code></li>
+      <li>重启</li>
+    </ol>
+    <pre># 禁用而不删除的写法
+- insert:
+    - id: mobile-tables
+      name: 'file:///data/user/0/.../index.js'
+      disabled: true        # ← 加这一行
+      config:
+        enabled: true</pre>
+    <div class="note">改之前先备份：<code>cp cordis.patch.yml cordis.patch.yml.bak-$(date +%s)</code></div>
+  </div>
+</section>
+
+<section id="manual">
+  <div class="card">
+    <h2>什么故障，谁负责</h2>
+    <table>
+      <tr><th>层</th><th>坏了的表现</th><th>唯一可靠的恢复</th></tr>
+      <tr><td>加载期<br><span style="color:var(--dim)">import / apply 抛错</span></td><td>起不来、闪退、白屏</td><td>安全模式；连续 2 次失败自动进入</td></tr>
+      <tr><td>请求期<br><span style="color:var(--dim)">工具 schema、提示词</span></td><td>能进 app，但每条消息都 400</td><td>本页指令禁用插件，或安全模式</td></tr>
+      <tr><td>上下文<br><span style="color:var(--dim)">prompt 太长</span></td><td>只在免费/小窗口路由报 413</td><td>换官方路由；压缩对话</td></tr>
+      <tr><td>通道<br><span style="color:var(--dim)">SDK 输出被污染</span></td><td>偶发断连、工具结果错乱</td><td>找出往 stdout 打印的插件并禁用</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>装插件的六条硬规矩</h2>
+    <ol>
+      <li><b>先离线校验，再上引擎。</b><code>check-plugin.mjs</code> 会执行 apply 并校验 schema，不许跳过。</li>
+      <li><b>工具的 <code>parameters</code> 必须是完整 object schema</b>：顶层 <code>{type:'object',properties:{…},required:[…],additionalProperties:false}</code>。少一层就是全对话 400。</li>
+      <li><b>一次只加一个插件</b>，重启验证一句话能回，再加下一个。批量装坏了分不清是谁。</li>
+      <li><b>本地 file:// 插件没有包管理兜底</b>，风险最高；宁可多一步手工校验。</li>
+      <li><b>改 patch 一定先备份</b>，并且记住你改了什么（写进事故簿）。</li>
+      <li><b>插件别往 stdout 打印</b>；SDK 通道是 JSON-RPC，任何非 JSON 行都会被判为脏数据。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>救援通道能力边界（都是实测过的）</h2>
+    <table>
+      <tr><th>通道</th><th>能做什么</th><th>限制</th></tr>
+      <tr><td>本页（浏览器）</td><td>生成指令、看手册、记事故</td><td>读不到私有目录</td></tr>
+      <tr><td>Shizuku / adb shell</td><td>读写 <code>/sdcard</code>、看设备状态</td><td>uid 2000，<b>进不了</b> <code>/data/data</code></td></tr>
+      <tr><td><code>run-as</code></td><td>理论上能进</td><td>app 非 debuggable，被拒</td></tr>
+      <tr><td>根</td><td>什么都能</td><td>本机无 root</td></tr>
+      <tr><td><b>救援哨兵插件</b></td><td>读指令→改 patch/状态→写记录</td><td>引擎必须起得来</td></tr>
+      <tr><td>app 安全模式</td><td>跳过所有第三方插件</td><td>要能进 app</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="paths">
+  <div class="card">
+    <h2>私有目录（点一行复制）</h2>
+    <table id="pathTable">
+      <tr><th>路径</th><th>作用</th></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/profiles/android/cordis.patch.yml">profiles/android/cordis.patch.yml</code></td><td>插件开关都在这</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/profiles/android/package.json">profiles/android/package.json</code></td><td>已装插件包列表</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/android/extensions-state.json">android/extensions-state.json</code></td><td>安全模式 / 暂停插件</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/android/boot-journal.json">android/boot-journal.json</code></td><td>最近 8 次启动</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/android/last-crash.json">android/last-crash.json</code></td><td>最后一次致命错误</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/logs/engine.log">files/logs/engine.log</code></td><td>引擎日志（会轮转）</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/dsh-home/skills/">dsh-home/skills/</code></td><td>技能目录</td></tr>
+      <tr><td><code data-copy="/data/data/io.github.jackwener.dsh/files/home/">files/home/</code></td><td>模型工作目录</td></tr>
+    </table>
+    <div class="note">这些路径只有 DSH 自己（或 app 安全模式）能改。想让我操作，把上面路径贴进对话说“改这个”。</div>
+  </div>
+
+  <div class="card">
+    <h2>一句话口令（模型能用时直接甩给我）</h2>
+    <div class="row"><button class="btn" data-cmd="查一下 extensions-state.json 和 boot-journal.json，告诉我哪些插件被暂停、最后一次启动是什么时候">查插件状态</button></div>
+    <div class="row"><button class="btn" data-cmd="把 files/logs/engine.log 和 engine.log.* 复制到 /sdcard/Download/工作台/dsh救援/logs/，保留原文件名">导出日志</button></div>
+    <div class="row"><button class="btn" data-cmd="读 profiles/android/cordis.patch.yml，列出所有 insert 项及其 id，标出哪些是 file:// 本地插件">列出本地插件</button></div>
+    <div class="row"><button class="btn" data-cmd="检查所有已注册工具的 parameters schema 是否合法（顶层必须是 type:object + properties），把可疑的列出来">自检工具 schema</button></div>
+  </div>
+</section>
+
+
+<section id="plugins">
+  <div class="card">
+    <h2>插件开关 <span class="badge">重启生效</span></h2>
+    <p class="muted" id="pluginsMeta">正在读取清单…</p>
+    <p class="muted">清单由救援哨兵在每次启动时写到本目录的 <code>plugins-data.js</code>。点"禁用"会下载一条指令到 <code>/sdcard/Download/</code>，<b>重启 DSH 后生效</b>。</p>
+    <div id="pluginsList"></div>
+  </div>
+  <div class="card">
+    <h2>手动指定</h2>
+    <p class="muted">清单里没有的插件（比如刚装上还没重启的），在这里手填 id。</p>
+    <div class="row">
+      <input id="plugTarget" placeholder="插件 id，例如 mobile-tables">
+      <button id="plugDisable" class="btn danger">禁用</button>
+      <button id="plugEnable" class="btn">启用</button>
+    </div>
+  </div>
+</section>
+
+<section id="log">
+  <div class="card">
+    <h2>事故簿 <span class="badge">只存在本机浏览器</span></h2>
+    <p>记下每次故障的时间、症状、怀疑对象、最后怎么恢复的。下次再犯先翻这里。</p>
+    <label class="field">时间</label>
+    <input id="logTime" type="datetime-local">
+    <label class="field">症状</label>
+    <textarea id="logSym" placeholder="一问就 400，所有模型都不行"></textarea>
+    <label class="field">怀疑对象</label>
+    <input id="logSuspect" placeholder="mobile-tables / table_html">
+    <label class="field">怎么恢复的</label>
+    <textarea id="logFix" placeholder="删掉 patch 里 mobile-tables 的 insert 项后重启"></textarea>
+    <div class="row"><button class="btn primary" id="logAdd">记一条</button><button class="btn ghost" id="logExport">导出全部</button></div>
+  </div>
+  <div id="logList"></div>
+</section>
+</main>
+
+<footer>
+  <button class="btn primary" id="quickRescue">一键生成「禁用插件」指令</button>
+  <button class="btn ghost" id="quickSafe">强制安全模式</button>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="plugins-data.js"></script>
+<script>
+(function(){
+  var $ = function(s, r){ return (r||document).querySelector(s) };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)) };
+  function toast(msg){
+    var t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show') }, 2200);
+  }
+  $$('nav button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      $$('nav button').forEach(function(b){ b.setAttribute('aria-selected', String(b === btn)) });
+      $$('main section').forEach(function(s){ s.classList.toggle('show', s.id === btn.dataset.tab) });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  function download(name, text){
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove() }, 1500);
+    toast('已下载 ' + name);
+  }
+  function buildOrder(action, target, reason){
+    var order = { dshRescue: 1, action: action, createdAt: Date.now(), createdAtLocal: new Date().toISOString(), reason: reason || '' };
+    if (target) order.target = target;
+    return order;
+  }
+  function orderName(order){
+    var tag = (order.target || order.action).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 40);
+    return 'dsh-rescue-' + tag + '-' + order.createdAt + '.json';
+  }
+  $('#gen').addEventListener('click', function(){
+    var action = $('#action').value, target = $('#target').value.trim();
+    if ((action === 'disable-plugin' || action === 'enable-plugin' || action === 'suspend-bundle') && !target) return toast('先填目标 id');
+    var order = buildOrder(action, target, $('#reason').value.trim());
+    download(orderName(order), JSON.stringify(order, null, 2));
+  });
+  $('#copyJson').addEventListener('click', function(){
+    var order = buildOrder($('#action').value, $('#target').value.trim(), $('#reason').value.trim());
+    var text = JSON.stringify(order, null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast('已复制 JSON') }, function(){ fallbackCopy(text) });
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已复制') } catch (e) { toast('复制失败，请长按选择') }
+    ta.remove();
+  }
+  $('#quickRescue').addEventListener('click', function(){
+    $('nav button').forEach(function(b){ if (b.dataset.tab === 'act') b.click() });
+    setTimeout(function(){ $('#target').focus() }, 260);
+  });
+  $('#quickSafe').addEventListener('click', function(){
+    var order = buildOrder('safe-mode', '', '用户在救援台点击：强制下次启动进安全模式');
+    download(orderName(order), JSON.stringify(order, null, 2));
+  });
+  $$('[data-copy]').forEach(function(el){
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function(){
+      var text = el.dataset.copy;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ toast('已复制路径') }, function(){ fallbackCopy(text) });
+      else fallbackCopy(text);
+    });
+  });
+  $$('[data-cmd]').forEach(function(btn){
+    btn.addEventListener('click', function(){ fallbackCopy(btn.dataset.cmd); });
+  });
+
+  function loadPluginManifest(){
+    var data = window.DSH_PLUGINS;
+    var box = $('#pluginsList'), meta = $('#pluginsMeta');
+    if (!data) {
+      meta.textContent = '还没读到清单：重启一次 DSH，哨兵就会生成 plugins-data.js。';
+      box.innerHTML = '<div class="card"><p>清单缺失。可以先用下面的"手动指定"。</p></div>';
+      return;
+    }
+    var when = '';
+    try { when = new Date(data.generatedAt).toLocaleString() } catch (e) { when = data.generatedAt || '' }
+    meta.textContent = '清单生成于 ' + when + (data.safeMode ? ' · ⚠️ 安全模式开着' : '');
+    var html = '';
+    var entries = data.entries || [];
+    if (entries.length) {
+      html += '<h3 style="margin:18px 0 8px">本地插件（patch 内 insert）</h3>';
+      html += entries.map(function(e){
+        var cmd = e.disabled ? 'enable-plugin' : 'disable-plugin';
+        var label = e.disabled ? '启用' : '禁用';
+        var cls = e.disabled ? 'btn' : 'btn danger';
+        var state = e.disabled ? '<span class="badge warn">已禁用</span>' : '<span class="badge">运行中</span>';
+        return '<div class="item"><div><b>' + e.id + '</b> ' + state +
+               '<div class="muted small">' + (e.name || '（未声明 name）') + '</div></div>' +
+               '<button class="' + cls + '" data-act="' + cmd + '" data-id="' + e.id + '">' + label + '</button></div>';
+      }).join('');
+    }
+    var bundles = data.bundles || [];
+    if (bundles.length) {
+      html += '<h3 style="margin:22px 0 8px">已安装插件包（profile bundles）</h3>';
+      html += bundles.map(function(b){
+        var cmd = b.suspended ? 'resume-bundle' : 'suspend-bundle';
+        var label = b.suspended ? '恢复' : '暂停';
+        var cls = b.suspended ? 'btn' : 'btn danger';
+        var tag = b.builtin ? '<span class="badge">内置</span>' : (b.suspended ? '<span class="badge warn">已暂停</span>' : '');
+        return '<div class="item"><div><b>' + b.name + '</b> ' + tag + '</div>' +
+               (b.builtin ? '<span class="muted small">内置包不建议暂停</span>' :
+               '<button class="' + cls + '" data-act="' + cmd + '" data-id="' + b.name + '">' + label + '</button>') + '</div>';
+      }).join('');
+    }
+    box.innerHTML = html || '<p class="muted">清单是空的。</p>';
+    $('#pluginsList [data-act]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var order = buildOrder(btn.dataset.act, btn.dataset.id, '救援台点击：' + btn.textContent.trim() + ' ' + btn.dataset.id);
+        download(orderName(order), JSON.stringify(order, null, 2));
+      });
+    });
+  }
+  loadPluginManifest();
+  function manualPlugin(act){
+    var id = $('#plugTarget').value.trim();
+    if (!id) return toast('先填插件 id');
+    var order = buildOrder(act, id, '救援台手动：' + (act === 'disable-plugin' ? '禁用' : '启用') + ' ' + id);
+    download(orderName(order), JSON.stringify(order, null, 2));
+  }
+  $('#plugDisable').addEventListener('click', function(){ manualPlugin('disable-plugin') });
+  $('#plugEnable').addEventListener('click', function(){ manualPlugin('enable-plugin') });
+
+  var LOG_KEY = 'dshRescueIncidents';
+  function readLogs(){ try { return JSON.parse(localStorage.getItem(LOG_KEY) || '[]') } catch (e) { return [] } }
+  function writeLogs(list){ localStorage.setItem(LOG_KEY, JSON.stringify(list)) }
+  function renderLogs(){
+    var list = readLogs().slice().reverse(), box = $('#logList');
+    if (!list.length) { box.innerHTML = '<div class="card"><p>还没有记录。</p></div>'; return }
+    box.innerHTML = list.map(function(it, i){
+      return '<div class="card"><h2>' + (it.time || '') + ' <span class="badge warn">#' + (list.length - i) + '</span></h2>' +
+        '<p><b>症状：</b>' + esc(it.sym || '—') + '</p>' +
+        '<p><b>怀疑：</b>' + esc(it.suspect || '—') + '</p>' +
+        '<p><b>恢复：</b>' + esc(it.fix || '—') + '</p>' +
+        '<div class="row"><button class="btn ghost" data-del="' + (list.length - i - 1) + '">删除</button></div></div>';
+    }).join('');
+    $$('[data-del]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var list = readLogs(); list.splice(Number(b.dataset.del), 1); writeLogs(list); renderLogs(); toast('已删除');
+      });
+    });
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] }) }
+  $('#logAdd').addEventListener('click', function(){
+    var time = $('#logTime').value || new Date().toISOString().slice(0, 16).replace('T', ' ');
+    var list = readLogs();
+    list.push({ time: time, sym: $('#logSym').value.trim(), suspect: $('#logSuspect').value.trim(), fix: $('#logFix').value.trim() });
+    writeLogs(list); renderLogs();
+    $('#logSym').value = ''; $('#logSuspect').value = ''; $('#logFix').value = '';
+    toast('已记一条');
+  });
+  $('#logExport').addEventListener('click', function(){
+    var list = readLogs();
+    var md = '# DSH 事故簿\n\n' + list.map(function(it, i){
+      return '## ' + (i + 1) + '. ' + (it.time || '') + '\n- 症状：' + (it.sym || '—') + '\n- 怀疑：' + (it.suspect || '—') + '\n- 恢复：' + (it.fix || '—') + '\n';
+    }).join('\n');
+    var blob = new Blob([md], { type: 'text/markdown' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'dsh-事故簿.md'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove() }, 1500);
+    toast('已导出');
+  });
+  renderLogs();
+})();
+</script>
+</body>
+</html>

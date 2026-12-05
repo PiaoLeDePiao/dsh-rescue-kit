@@ -1,0 +1,15 @@
+{
+  "name": "dsh-rescue-sentinel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "DeepSeek Harness 救援哨兵：模型不可用时记录现场、执行救援指令（禁用插件/安全模式/恢复 patch/导出日志），并在事后提醒模型复盘与更新经验。",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "rescue", "recovery", "safe-mode"],
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

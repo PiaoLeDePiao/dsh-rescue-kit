@@ -1,0 +1,19 @@
+# dsh-mobile-tables 的接入配置（v0.2.0，已修 schema 事故，尚未启用）。
+#
+# 启用方式二选一：
+#   A. 一次性临时试用（推荐先这样灰度，出问题重启即失效）：
+#      dsh --profile android --patch <本文件绝对路径>
+#   B. 长期启用：把下面的 - insert 块追加到
+#      $DSH_HOME/profiles/android/cordis.patch.yml 末尾，然后重启 DSH。
+#
+# 卸载：删掉追加的块，重启。启用前请先跑
+#   node $DSH_HOME/skills/dsh-plugin-safety/scripts/check-plugin.mjs <插件目录>
+- insert:
+    - id: mobile-tables
+      name: 'file:///data/user/0/io.github.jackwener.dsh/files/home/mobile-tables/index.js'
+      config:
+        enabled: true
+        level: balanced
+        htmlTool: true
+        outputDir: /sdcard/Download/dsh-tables
+        extraRules: ''
